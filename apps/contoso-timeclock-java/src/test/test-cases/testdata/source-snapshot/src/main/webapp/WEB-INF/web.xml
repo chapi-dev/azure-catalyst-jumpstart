@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<web-app xmlns="http://xmlns.jcp.org/xml/ns/javaee"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://xmlns.jcp.org/xml/ns/javaee http://xmlns.jcp.org/xml/ns/javaee/web-app_3_1.xsd"
+         version="3.1">
+  <display-name>Contoso TimeClock</display-name>
+
+  <servlet><servlet-name>health</servlet-name><servlet-class>com.contoso.timeclock.HealthServlet</servlet-class></servlet>
+  <servlet><servlet-name>attendance</servlet-name><servlet-class>com.contoso.timeclock.AttendanceServlet</servlet-class></servlet>
+  <servlet><servlet-name>compliance</servlet-name><servlet-class>com.contoso.timeclock.ComplianceServlet</servlet-class></servlet>
+  <servlet><servlet-name>clock</servlet-name><servlet-class>com.contoso.timeclock.ClockServlet</servlet-class></servlet>
+  <servlet><servlet-name>report</servlet-name><servlet-class>com.contoso.timeclock.ReportServlet</servlet-class></servlet>
+
+  <servlet-mapping><servlet-name>health</servlet-name><url-pattern>/api/health</url-pattern></servlet-mapping>
+  <servlet-mapping><servlet-name>attendance</servlet-name><url-pattern>/api/attendance</url-pattern></servlet-mapping>
+  <servlet-mapping><servlet-name>compliance</servlet-name><url-pattern>/api/compliance</url-pattern></servlet-mapping>
+  <servlet-mapping><servlet-name>clock</servlet-name><url-pattern>/api/clock</url-pattern></servlet-mapping>
+  <servlet-mapping><servlet-name>clock</servlet-name><url-pattern>/api/simulate</url-pattern></servlet-mapping>
+  <servlet-mapping><servlet-name>report</servlet-name><url-pattern>/api/units</url-pattern></servlet-mapping>
+  <servlet-mapping><servlet-name>report</servlet-name><url-pattern>/api/alerts</url-pattern></servlet-mapping>
+
+  <session-config>
+    <session-timeout>30</session-timeout>
+  </session-config>
+  <welcome-file-list>
+    <welcome-file>index.jsp</welcome-file>
+  </welcome-file-list>
+</web-app>

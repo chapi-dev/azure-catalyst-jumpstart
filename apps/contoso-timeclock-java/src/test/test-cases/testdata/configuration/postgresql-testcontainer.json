@@ -1,0 +1,18 @@
+{
+  "mode": "testcontainer",
+  "image": "postgres:16-alpine",
+  "database": "timeclock",
+  "schema": "timeclock",
+  "ddl": "../../database/postgres/timeclock-schema.sql (resolved from the module root)",
+  "runtimeConfiguration": {
+    "urlEnvironmentVariable": "DB_URL",
+    "usernameEnvironmentVariable": "DB_USER",
+    "passwordEnvironmentVariable": "DB_PASSWORD"
+  },
+  "authentication": "username-password",
+  "credentials": "generated synthetic values supplied at runtime; never committed",
+  "reuse": false,
+  "removeContainerAfterRun": true,
+  "removeVolumesAfterRun": true,
+  "networkPolicy": "local Docker only; no Oracle, Azure, customer, production, or external PostgreSQL endpoints"
+}

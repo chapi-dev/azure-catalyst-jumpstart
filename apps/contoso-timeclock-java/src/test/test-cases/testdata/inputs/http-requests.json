@@ -1,0 +1,18 @@
+{
+  "index.normal": {"method": "GET", "path": "/", "headers": {}, "query": {}, "body": null},
+  "health.normal": {"method": "GET", "path": "/api/health", "headers": {}, "query": {}, "body": null},
+  "attendance.normal": {"method": "GET", "path": "/api/attendance", "headers": {}, "query": {"employee": "EMP-1001"}, "body": null},
+  "attendance.empty": {"method": "GET", "path": "/api/attendance", "headers": {}, "query": {"employee": ""}, "body": null},
+  "attendance.special": {"method": "GET", "path": "/api/attendance", "headers": {}, "query": {"employee": "EMP-Ü&1"}, "body": null},
+  "attendance.failure": {"method": "GET", "path": "/api/attendance", "headers": {}, "query": {"employee": "EMP-1001"}, "body": null},
+  "compliance.normal": {"method": "GET", "path": "/api/compliance", "headers": {}, "query": {"employee": "EMP-1001", "date": "2026-12-03", "shift": "M"}, "body": null},
+  "compliance.missing": {"method": "GET", "path": "/api/compliance", "headers": {}, "query": {"employee": "EMP-1001", "date": "2026-12-03"}, "body": null},
+  "compliance.special": {"method": "GET", "path": "/api/compliance", "headers": {}, "query": {"employee": "EMP-1019", "date": "2026-12-03", "shift": "N"}, "body": null},
+  "clock.normal": {"method": "POST", "path": "/api/clock", "headers": {"Content-Type": "application/x-www-form-urlencoded"}, "query": {}, "body": {"employee": "EMP-1001", "terminal": "T-ED", "type": "IN"}},
+  "clock.special": {"method": "POST", "path": "/api/clock", "headers": {"Content-Type": "application/x-www-form-urlencoded"}, "query": {}, "body": {"employee": "EMP-2042", "terminal": "T-Ω & 1", "type": "OUT"}},
+  "simulate.normal": {"method": "POST", "path": "/api/simulate", "headers": {"Content-Type": "application/x-www-form-urlencoded"}, "query": {}, "body": {}},
+  "units.normal": {"method": "GET", "path": "/api/units", "headers": {}, "query": {}, "body": null},
+  "alerts.normal": {"method": "GET", "path": "/api/alerts", "headers": {}, "query": {"days": "7"}, "body": null},
+  "alerts.zero": {"method": "GET", "path": "/api/alerts", "headers": {}, "query": {"days": "0"}, "body": null},
+  "alerts.special": {"method": "GET", "path": "/api/alerts", "headers": {}, "query": {"days": "seven"}, "body": null}
+}

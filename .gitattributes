@@ -1,0 +1,9 @@
+* text=auto
+# Files consumed by Linux guests must keep LF line endings.
+*.sh text eol=lf
+*.cfg text eol=lf
+*.sql text eol=lf
+host/guests/java01/user-data text eol=lf
+host/guests/java01/network-config text eol=lf
+*.properties text eol=lf
+*.template text eol=lf

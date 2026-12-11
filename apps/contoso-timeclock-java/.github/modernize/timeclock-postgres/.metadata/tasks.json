@@ -1,0 +1,109 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "Tasks for the TimeClock offline Oracle-to-PostgreSQL application migration.",
+  "tasks": [
+    {
+      "type": "setupBaseline",
+      "id": "001-setupBaseline",
+      "description": "Freeze the current TimeClock behavior and test evidence before changing the database boundary.",
+      "reason": "Post-migration verification needs an immutable source-behavior contract and dependency decision table.",
+      "requirements": "Snapshot the project source folder at the project root and establish the frozen baseline specification for the HTTP endpoints, health check, reporting paths, clock and compliance behavior, and terminal synchronization daemon. Capture test cases and synthetic test data without contacting Oracle, PostgreSQL, Azure, customer, or production systems. Record PostgreSQL verification as TestContainer mode using a disposable task-owned local Docker container.",
+      "dependencies": [],
+      "successCriteria": {
+        "passBuild": "true",
+        "passUnitTests": "true"
+      },
+      "status": "success",
+      "taskSummary": "Frozen 36 behavioral cases covering HTTP endpoints and the terminal synchronization daemon, with synthetic fixtures, a SHA-256-verified source snapshot, and a PostgreSQL TestContainer verification decision.",
+      "successCriteriaStatus": {
+        "passBuild": "true",
+        "passUnitTests": "true"
+      }
+    },
+    {
+      "type": "transform",
+      "id": "002-transform-oracle-to-postgresql-app",
+      "description": "Migrate the TimeClock Java application database boundary from Oracle to Azure Database for PostgreSQL using offline repository contracts.",
+      "reason": "The application currently packages the Oracle JDBC driver and executes Oracle-specific SQL and PL/SQL calls that are incompatible with PostgreSQL.",
+      "requirements": "Use the offline application adapter. Treat database/oracle as the original Oracle source and database/postgres/timeclock-schema.sql as the authoritative deployed target schema named timeclock. Replace the Oracle JDBC dependency and driver loading with PostgreSQL JDBC support. Convert all Oracle-specific application SQL and JDBC routine invocations across the servlet and daemon paths. Map each pkg_timeclock.<member> reference to timeclock.\"pkg_timeclock$<member>\", invoking procedures with CALL and functions with SELECT. Replace the CE synonym with the timeclock.ce view. Preserve ORA-20002 semantics by mapping PostgreSQL SQLSTATE U0002 to HTTP 409. Keep configuration exclusively in DB_URL, DB_USER, and DB_PASSWORD and preserve the existing password-based authentication policy. Update impacted tests and test fixtures for PostgreSQL behavior. Do not access live databases, provision Azure resources, deploy infrastructure, change authentication, or perform unrelated framework upgrades.",
+      "environmentConfiguration": "DB_URL, DB_USER, and DB_PASSWORD remain the only database configuration inputs.",
+      "dependencies": [],
+      "skills": [
+        {
+          "name": "migration-oracle-to-postgresql-app-java",
+          "location": "builtin"
+        }
+      ],
+      "successCriteria": {
+        "passBuild": "true",
+        "passUnitTests": "true"
+      },
+      "status": "success",
+      "taskSummary": "Migrated the TimeClock JDBC boundary from Oracle to PostgreSQL using the deployed timeclock schema contract, including schema-qualified SQL, converted routines and hierarchy queries, SQLSTATE U0002 conflict mapping, PostgreSQL driver packaging, and updated JDBC test-double behavior. Maven clean verify passes all 36 tests.",
+      "successCriteriaStatus": {
+        "passBuild": "true",
+        "passUnitTests": "true"
+      }
+    },
+    {
+      "type": "security",
+      "id": "003-security-cve-remediation",
+      "description": "Scan TimeClock dependencies for known CVEs and remediate confirmed vulnerabilities within the migration constraints.",
+      "reason": "The modernized application must not retain known vulnerable dependency versions.",
+      "requirements": "Scan all Maven dependencies after the PostgreSQL migration. Upgrade confirmed vulnerable dependencies to the minimum patched versions and preserve application behavior. If remediation requires a major version change or framework upgrade, document the dependency, required version, vulnerability, and compatibility risk instead of performing an unrelated framework upgrade. Do not change authentication policy or expand the database migration scope.",
+      "dependencies": [
+        "002-transform-oracle-to-postgresql-app"
+      ],
+      "skills": [
+        {
+          "name": "validate-cves-and-fix",
+          "location": "builtin"
+        }
+      ],
+      "successCriteria": {
+        "passBuild": "true",
+        "passUnitTests": "true"
+      },
+      "status": "success",
+      "taskSummary": "Scanned all Maven dependencies and remediated CVE-2026-54291 and CVE-2026-42198 by upgrading PostgreSQL JDBC from 42.7.8 to 42.7.12. The final scan found no known CVEs, and Maven clean verify passed all 36 tests.",
+      "successCriteriaStatus": {
+        "passBuild": "true",
+        "passUnitTests": "true"
+      },
+      "cveReport": ".github/modernize/timeclock-postgres/003-security-cve-remediation/final-cve-report.json"
+    },
+    {
+      "type": "integrationTest",
+      "id": "004-integrationTest",
+      "description": "Build integration tests for migrated Azure services and run post-migration verification",
+      "reason": "The migrated SQL, routines, error mapping, and configuration must be exercised through real application PostgreSQL JDBC paths.",
+      "requirements": "Run the frozen baseline against the migrated application in TestContainer mode. Create a disposable task-owned local PostgreSQL Docker container, apply database/postgres/timeclock-schema.sql, and load synthetic data only. Exercise the real servlet and daemon JDBC paths, including representative queries, procedure CALL invocations, function SELECT invocations, the timeclock.ce view where referenced, and SQLSTATE U0002 mapping to HTTP 409. Supply connection settings only through DB_URL, DB_USER, and DB_PASSWORD. Do not connect to customer, production, or Azure databases. Clean up the task-created container and volumes after verification, including after failures.",
+      "environmentConfiguration": "Local Docker is permitted only for a disposable PostgreSQL validation container; use non-production synthetic credentials and data.",
+      "dependencies": [
+        "001-setupBaseline",
+        "002-transform-oracle-to-postgresql-app",
+        "003-security-cve-remediation"
+      ],
+      "successCriteria": {
+        "postMigrationTestsGenerated": "true",
+        "allPostMigrationTestsPass": "true",
+        "containerCleanup": "true"
+      },
+      "status": "failed",
+      "taskSummary": "Generated and executed all 36 frozen cases through real servlet and daemon PostgreSQL JDBC paths in a disposable postgres:16-alpine container. After migration defects were fixed, 29 passed and 7 frozen-contract conflicts remained; the container and volume were removed.",
+      "successCriteriaStatus": {
+        "postMigrationTestsGenerated": "true",
+        "allPostMigrationTestsPass": "false",
+        "containerCleanup": "true"
+      },
+      "failureReason": "Seven frozen expectations are inconsistent with or underspecified by their PostgreSQL seed preconditions. A baseline re-freeze is required; see 004-integrationTest/verification-summary.md."
+    }
+  ],
+  "metadata": {
+    "planName": "timeclock-postgres",
+    "projectName": "Contoso TimeClock",
+    "language": "java",
+    "createdAt": "2026-12-06T23:50:34.854+01:00",
+    "version": "1.0"
+  }
+}

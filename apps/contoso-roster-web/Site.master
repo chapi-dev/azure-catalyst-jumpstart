@@ -1,0 +1,34 @@
+<%@ Master Language="C#" %>
+<script runat="server">
+    protected void Page_Load(object sender, EventArgs e)
+    {
+        litServer.Text = Environment.MachineName + " &middot; .NET CLR " + Environment.Version;
+        litUser.Text = Session["LastVisit"] == null ? "first visit" : "last visit " + ((DateTime)Session["LastVisit"]).ToString("HH:mm");
+        Session["LastVisit"] = DateTime.Now;
+    }
+</script>
+<!DOCTYPE html>
+<html>
+<head runat="server">
+    <title>Contoso Rostering</title>
+    <link rel="stylesheet" href="Content/site.css" />
+</head>
+<body>
+<form id="form1" runat="server">
+    <div class="header">
+        <h1>Contoso General Hospital &middot; Staff Rostering</h1>
+        <span class="version">v4.2 (2014)</span>
+        <div class="nav">
+            <a href="Default.aspx">Weekly roster</a>
+            <a href="Coverage.aspx">Coverage</a>
+            <a href="AssignShift.aspx">Assign shift</a>
+            <a href="Staff.aspx?emp=EMP-1019">Staff profile</a>
+        </div>
+    </div>
+    <div class="content">
+        <asp:ContentPlaceHolder ID="Main" runat="server" />
+    </div>
+    <div class="footer">Server: <asp:Literal ID="litServer" runat="server" /> &middot; <asp:Literal ID="litUser" runat="server" /></div>
+</form>
+</body>
+</html>

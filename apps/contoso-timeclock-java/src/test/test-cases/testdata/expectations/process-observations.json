@@ -1,0 +1,6 @@
+{
+  "daemon.happy": {"processState": "running after one simulated heartbeat interval", "consoleContains": ["Terminal sync daemon starting", "Connected to TIMECLOCK", "Terminal sync: 3 clock events"], "oracleCalls": {"openConnectionMinimum": 1, "heartbeatSelectMinimum": 1, "simulateTerminalsMinimum": 1}},
+  "daemon.zero": {"processState": "running after one simulated heartbeat interval", "consoleContains": ["Connected to TIMECLOCK", "Terminal sync: 0 clock events"], "oracleCalls": {"openConnectionMinimum": 1, "heartbeatSelectMinimum": 1, "simulateTerminalsMinimum": 1}},
+  "daemon.reconnect": {"processState": "running after the injected transient failure and reconnect", "consoleContains": ["Terminal sync daemon starting", "Terminal sync failed, reconnecting in 60s", "Connected to TIMECLOCK"], "scheduledReconnectDelayMs": 60000, "oracleCalls": {"openConnectionMinimum": 2}},
+  "daemon.persistentFailure": {"processState": "running and retrying", "consoleContains": ["Terminal sync daemon starting", "Terminal sync failed, reconnecting in 60s", "FATAL: role \"timeclock_it\" is not permitted to log in"], "consoleMustNotContain": ["Connected to TIMECLOCK", "Terminal sync:"], "scheduledReconnectDelayMs": 60000, "oracleCalls": {"openConnectionMinimum": 2, "simulateTerminalsMaximum": 0}}
+}

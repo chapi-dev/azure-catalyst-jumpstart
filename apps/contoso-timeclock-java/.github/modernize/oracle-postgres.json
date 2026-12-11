@@ -1,0 +1,6 @@
+{
+  "postgres-ddl-folder": "database\\postgres",
+  "oracle-ddl-folder": "database\\oracle",
+  "oracle-schema": "TIMECLOCK",
+  "options": ["tests"]
+}

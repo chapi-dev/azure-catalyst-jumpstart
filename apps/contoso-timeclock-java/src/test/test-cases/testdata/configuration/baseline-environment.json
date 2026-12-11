@@ -1,0 +1,45 @@
+{
+  "baselineCommit": "20d09099c92023f7b5b6008b1beb439128548753",
+  "project": "Contoso TimeClock 2.3.1",
+  "build": {
+    "tool": "Maven",
+    "command": "mvn -B -ntp test",
+    "sourceLevel": "21",
+    "targetLevel": "21",
+    "packaging": "war",
+    "artifact": "target/timeclock.war",
+    "existingTests": 36
+  },
+  "runtime": {
+    "legacyHost": "Apache Tomcat 9",
+    "servletApi": "javax.servlet 3.1",
+    "webDescriptor": "src/main/webapp/WEB-INF/web.xml",
+    "welcomePage": "/index.jsp"
+  },
+  "configuration": {
+    "baselineFilePath": "environment variables",
+    "requiredKeys": ["DB_URL", "DB_USER", "DB_PASSWORD"],
+    "postMigrationCredentialSource": "environment variables or platform secret references; never test source",
+    "baselineExample": "testdata/configuration/postgresql-testcontainer.json"
+  },
+  "externalDependencies": [
+    {
+      "name": "Oracle TIMECLOCK source contract; Azure Database for PostgreSQL target contract",
+      "driver": "oracle.jdbc.driver.OracleDriver",
+      "contracts": [
+        "employees, org_units, clock_events, worked_days, compliance_alerts, mv_hours_by_unit",
+        "pkg_timeclock.clock",
+        "pkg_timeclock.simulate_terminals",
+        "pkg_timeclock.can_work_shift",
+        "pkg_timeclock.week_minutes"
+      ]
+    }
+  ],
+  "logging": {
+    "baselineLibrary": "log4j 2.26.1",
+    "consoleAppender": true,
+    "fileAppenderPath": "none",
+    "level": "INFO",
+    "preservedBehavior": "clock, simulator, daemon, and failure diagnostics remain observable in container console logs"
+  }
+}

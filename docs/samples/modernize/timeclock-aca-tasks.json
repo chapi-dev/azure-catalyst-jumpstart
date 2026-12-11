@@ -1,0 +1,116 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "Tasks for modernizing Contoso TimeClock for Azure Container Apps while retaining Oracle.",
+  "tasks": [
+    {
+      "type": "upgrade",
+      "id": "001-upgrade-java-21",
+      "description": "Upgrade the application runtime to Java 21 LTS",
+      "reason": "Java 8 is out of support and Java 21 is the requested LTS runtime for the container target.",
+      "requirements": "Update Maven compiler and build/runtime requirements to Java 21 LTS. Preserve the existing application framework and javax Servlet/JSP model; do not upgrade Spring, Jakarta EE, or migrate javax packages as part of this Java-only upgrade. Keep Oracle as the database.",
+      "dependencies": [],
+      "successCriteria": {
+        "passBuild": "true",
+        "passUnitTests": "true"
+      }
+    },
+    {
+      "type": "setupBaseline",
+      "id": "002-setupBaseline",
+      "description": "Capture the pre-modernization baseline and verification specification",
+      "reason": "The migration needs a frozen baseline for post-modernization comparison.",
+      "requirements": "Snapshot the main application source at the project root and capture the existing build, test, configuration, and external-dependency behavior in a reusable baseline. Produce test cases, test data, and an infrastructure-decision table for mock-mode verification. Treat Oracle as an existing external dependency and define a mock verification strategy without provisioning Azure resources.",
+      "dependencies": [],
+      "successCriteria": {
+        "passBuild": "true",
+        "passUnitTests": "true"
+      }
+    },
+    {
+      "type": "transform",
+      "id": "003-transform-console-logging",
+      "description": "Replace local file logging with console-only logging",
+      "reason": "Containers should emit logs to stdout and stderr rather than depend on a writable persistent file path.",
+      "requirements": "Remove the file appender and /var/log/contoso/timeclock.log dependency from Log4j configuration. Ensure all application logging is emitted to the console while preserving useful timestamps, levels, logger names, thread context, and messages.",
+      "skills": [
+        {
+          "name": "migration-log-to-console",
+          "location": "builtin"
+        }
+      ],
+      "dependencies": [
+        "001-upgrade-java-21"
+      ],
+      "successCriteria": {
+        "passBuild": "true",
+        "passUnitTests": "true"
+      }
+    },
+    {
+      "type": "transform",
+      "id": "004-transform-environment-configuration",
+      "description": "Externalize configuration and remove local file system dependencies",
+      "reason": "Azure Container Apps instances must be replaceable and must not require files mounted from an individual host.",
+      "requirements": "Replace the fixed /etc/contoso/timeclock.properties file load in the database helper with environment-based runtime configuration. Define required Oracle connection environment variables, support credentials supplied at runtime, fail clearly when required values are absent, and remove reliance on the local configuration file and template. Retain Oracle JDBC, Oracle-specific SQL, and existing database behavior.",
+      "dependencies": [
+        "003-transform-console-logging"
+      ],
+      "successCriteria": {
+        "passBuild": "true",
+        "passUnitTests": "true"
+      }
+    },
+    {
+      "type": "integrationTest",
+      "id": "005-integrationTest",
+      "description": "Build integration tests for migrated Azure services and run post-migration verification",
+      "reason": "Verify that the Java 21 and cloud-runtime changes preserve observable application behavior.",
+      "requirements": "Use the frozen baseline and its mock-mode infrastructure-decision table. Verify the application starts on Java 21, emits logs to the console, reads Oracle configuration from environment variables, does not access local configuration or log files, and preserves externally observable API behavior. Do not provision or require live Azure infrastructure.",
+      "dependencies": [
+        "001-upgrade-java-21",
+        "002-setupBaseline",
+        "003-transform-console-logging",
+        "004-transform-environment-configuration"
+      ]
+    },
+    {
+      "type": "security",
+      "id": "006-security-cve-remediation",
+      "description": "Scan project dependencies for known CVEs and remediate identified vulnerabilities",
+      "reason": "The existing dependency set includes known vulnerable versions and must be safe before container deployment.",
+      "requirements": "Scan all Maven dependencies for known CVEs after the runtime and transformation work. Upgrade vulnerable dependencies to the minimum patched compatible versions. If a CVE fix requires a major version upgrade, document the affected dependency, old and new major versions, and breaking-change risk. Preserve Oracle support and verify the application builds and all tests pass after remediation.",
+      "skills": [
+        {
+          "name": "validate-cves-and-fix",
+          "location": "builtin"
+        }
+      ],
+      "dependencies": [
+        "004-transform-environment-configuration"
+      ],
+      "successCriteria": {
+        "passBuild": "true",
+        "passUnitTests": "true"
+      }
+    },
+    {
+      "type": "containerization",
+      "id": "007-containerize-timeclock",
+      "description": "Add a production-ready Dockerfile for Azure Container Apps",
+      "reason": "A reproducible container image is required to run TimeClock on Azure Container Apps.",
+      "requirements": "Create a Dockerfile at the application root that builds the Maven WAR on Java 21, packages it with a compatible servlet container, exposes the application over a configurable container port, runs as a non-root user, and supports runtime configuration exclusively through environment variables. Keep Oracle connectivity. Exclude unnecessary build and local configuration artifacts, document the container start and health expectations, and verify the image builds successfully.",
+      "dockerfilePath": "Dockerfile",
+      "dependencies": [
+        "005-integrationTest",
+        "006-security-cve-remediation"
+      ]
+    }
+  ],
+  "metadata": {
+    "planName": "timeclock-aca",
+    "projectName": "Contoso TimeClock",
+    "language": "java",
+    "createdAt": "2026-12-02T22:26:46Z",
+    "version": "1.0"
+  }
+}
