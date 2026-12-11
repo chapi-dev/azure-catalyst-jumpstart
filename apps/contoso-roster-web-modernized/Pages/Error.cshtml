@@ -1,0 +1,7 @@
+@page
+@model ErrorModel
+<section class="card error-panel" aria-labelledby="error-heading">
+<h1 id="error-heading">Error</h1>
+<p>An error occurred while processing your request.</p>
+@if (Model.ShowRequestId) { <p>Request ID: <code>@Model.RequestId</code></p> }
+</section>

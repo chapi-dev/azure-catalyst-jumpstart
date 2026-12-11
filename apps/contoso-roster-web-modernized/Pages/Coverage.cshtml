@@ -1,0 +1,16 @@
+@page
+@model ContosoRostering.Web.Pages.CoverageModel
+@using System.Data
+<h1>Staffing coverage</h1>
+<p class="muted">@Model.Date.ToString("dddd dd MMMM yyyy")</p>
+<div class="toolbar"><a asp-page="/Coverage" asp-route-date="@Model.Date.AddDays(-1).ToString("yyyy-MM-dd")">&laquo; previous day</a>
+<a asp-page="/Coverage" asp-route-date="@Model.Date.AddDays(1).ToString("yyyy-MM-dd")">next day &raquo;</a> <b>@Model.Under</b> understaffed shifts</div>
+<div class="table-scroll card" role="region" aria-label="Staffing coverage" tabindex="0">
+<table class="grid"><tr><th>Department</th><th>Shift</th><th>Doctors</th><th>min</th><th>Nurses</th><th>min</th><th>Assistants</th><th>min</th><th>Status</th></tr>
+@foreach (DataRow row in Model.Coverage.Rows) {
+    <tr>
+    @foreach (var name in new[] { "DepartmentName", "ShiftName", "Doctors", "MinDoctors", "Nurses", "MinNurses", "Assistants", "MinAssistants" }) { <td>@row[name]</td> }
+    <td><span class="badge @(Convert.ToString(row["CoverageStatus"]) == "OK" ? "badge-ok" : "badge-under")">@row["CoverageStatus"]</span></td>
+    </tr>
+}</table>
+</div>

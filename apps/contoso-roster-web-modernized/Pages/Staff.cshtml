@@ -1,0 +1,37 @@
+@page
+@model ContosoRostering.Web.Pages.StaffModel
+@using System.Data
+@if (Model.Profile.Tables[0].Rows.Count == 0) {
+    <h1>Unknown employee @Model.Employee</h1>
+} else {
+    var staff = Model.Profile.Tables[0].Rows[0];
+    <h1>@staff["FirstName"] @staff["LastName"]</h1>
+    <p class="muted">@staff["EmployeeNo"] | @staff["Role"] | @staff["DepartmentName"] | hired @string.Format("{0:yyyy-MM-dd}", staff["HireDate"])</p>
+    <div class="cols"><section class="card profile-panel" aria-labelledby="rota-heading">
+    <h2 id="rota-heading">Rota (SQL Server)</h2>
+    <p class="source-caption">Azure SQL Managed Instance</p>
+    @if (Model.Profile.Tables[1].Rows.Count == 0) { <p>No shifts</p> }
+    else { <div class="table-scroll" role="region" aria-label="Staff rota" tabindex="0"><table class="grid"><tr><th>Date</th><th>Shift</th><th>From</th><th>To</th><th>Status</th></tr>
+        @foreach (DataRow row in Model.Profile.Tables[1].Rows) { <tr><td>@string.Format("{0:ddd dd/MM}", row["ShiftDate"])</td><td>@row["ShiftName"]</td><td>@row["StartTime"]</td><td>@row["EndTime"]</td><td>@row["Status"]</td></tr> }
+    </table></div> }
+    <h3>Leave</h3>
+    @if (Model.Profile.Tables[2].Rows.Count == 0) { <p>No upcoming leave</p> }
+    else { <div class="table-scroll" role="region" aria-label="Staff leave" tabindex="0"><table class="grid"><tr>@foreach (DataColumn column in Model.Profile.Tables[2].Columns) { <th>@column.ColumnName</th> }</tr>
+        @foreach (DataRow row in Model.Profile.Tables[2].Rows) { <tr>@foreach (DataColumn column in Model.Profile.Tables[2].Columns) { <td>@row[column]</td> }</tr> }
+    </table></div> }
+    </section><section class="card profile-panel" aria-labelledby="attendance-heading">
+    <h2 id="attendance-heading">Time &amp; attendance (TimeClock)</h2>
+    <p class="source-caption">TimeClock API</p>
+    @if (Model.Attendance == null) { <p class="warn">TimeClock service is not available.</p> }
+    else {
+        <p>Status: <b>@Model.Attendance.Status</b> &middot; hours this week: <b>@Model.Attendance.HoursThisWeek</b> (contract @Model.Attendance.ContractHoursWeek h)</p>
+        @if (Model.Attendance.Last14Days?.Count > 0) { <div class="table-scroll" role="region" aria-label="Time and attendance" tabindex="0"><table class="grid"><tr><th>Date</th><th>Hours</th><th>Night</th><th>Overtime</th><th>Incomplete</th></tr>
+        @foreach (var day in Model.Attendance.Last14Days) { <tr><td>@day.Date</td><td>@((day.Minutes / 60.0).ToString("0.0"))</td><td>@((day.NightMinutes / 60.0).ToString("0.0"))</td><td>@day.OvertimeMinutes min</td><td>@(day.Incomplete ? "YES" : "")</td></tr> }
+        </table></div> } else { <p>No clock data</p> }
+        <h3>Working-time alerts (last 30 days)</h3>
+        @if (Model.Attendance.Alerts?.Count > 0) { <div class="table-scroll" role="region" aria-label="Working-time alerts" tabindex="0"><table class="grid alerts"><tr><th>Date</th><th>Rule</th><th>Detail</th></tr>
+        @foreach (var alert in Model.Attendance.Alerts) { <tr><td>@alert.Date</td><td>@alert.Rule</td><td>@alert.Detail</td></tr> }
+        </table></div> } else { <p>No alerts</p> }
+    }
+    </section></div>
+}

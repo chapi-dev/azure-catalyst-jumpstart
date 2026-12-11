@@ -1,0 +1,23 @@
+@inject TimeProvider Clock
+@inject IWebHostEnvironment EnvironmentInfo
+@{
+    var lastVisit = ContosoRostering.Web.LastVisitCookie.Record(Context, Clock, EnvironmentInfo.IsDevelopment());
+    var currentPage = ViewContext.RouteData.Values["page"]?.ToString();
+}
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Contoso Rostering</title><link rel="stylesheet" href="~/css/site.css" /></head>
+<body>
+<a class="skip-link" href="#main-content">Skip to main content</a>
+<header class="header">
+    <div class="brand"><p>Contoso General Hospital</p><span>Staff Rostering</span></div>
+    <nav class="nav" aria-label="Main navigation">
+        <a asp-page="/Index" aria-current="@(currentPage == "/Index" ? "page" : null)">Weekly roster</a>
+        <a asp-page="/Coverage" aria-current="@(currentPage == "/Coverage" ? "page" : null)">Coverage</a>
+        <a asp-page="/AssignShift" aria-current="@(currentPage == "/AssignShift" ? "page" : null)">Assign shift</a>
+        <a asp-page="/Staff" asp-route-emp="EMP-1019" aria-current="@(currentPage == "/Staff" ? "page" : null)">Staff profile</a>
+    </nav>
+</header>
+<main id="main-content" class="content" tabindex="-1">@RenderBody()</main>
+<footer class="footer">Server: @Environment.MachineName &middot; .NET @Environment.Version &middot; @(lastVisit == null ? "first visit" : "last visit " + lastVisit)</footer>
+</body></html>

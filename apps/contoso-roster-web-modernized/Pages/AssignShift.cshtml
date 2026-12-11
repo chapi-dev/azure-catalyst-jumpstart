@@ -1,0 +1,19 @@
+@page
+@model ContosoRostering.Web.Pages.AssignShiftModel
+@using System.Data
+<h1>Assign an extra shift</h1>
+<p class="muted">The rostering app validates the 11h rest / 48h week rules against the TimeClock system before saving.</p>
+<form method="post" class="card assignment-form">
+    <div asp-validation-summary="All" class="warn"></div>
+    <div class="form-field"><label asp-for="Employee">Employee no.</label><input asp-for="Employee" /></div>
+    <div class="form-field"><label asp-for="Department"></label><select asp-for="Department">@foreach (DataRow d in Model.Departments.Rows) { <option value="@d["Code"]">@d["Name"]</option> }</select></div>
+    <div class="form-field"><label asp-for="Date"></label><input asp-for="Date" type="date" /></div>
+    <div class="form-field"><label asp-for="Shift"></label><select asp-for="Shift"><option value="M">Morning 07-15</option><option value="E">Evening 15-23</option><option value="N">Night 23-07</option></select></div>
+    <div class="form-field"><label><input asp-for="Override" /> Override working-time warning</label></div>
+    <button type="submit">Assign shift</button>
+</form>
+@if (Model.Error != null) { <p class="warn">@Model.Error</p> }
+@if (Model.Result != null) {
+    @if (Model.Result.Id == null) { <p class="warn">Blocked by TimeClock: @Model.Result.Compliance<br />Tick 'override' to assign anyway (will be audited).</p> }
+    else { <p class="ok">Shift #@Model.Result.Id assigned to <a asp-page="/Staff" asp-route-emp="@Model.Employee">@Model.Employee</a>. Compliance: @Model.Result.Compliance</p> }
+}

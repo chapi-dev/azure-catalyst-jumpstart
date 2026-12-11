@@ -1,0 +1,98 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "Tasks for modernizing ContosoRostering for Azure App Service while retaining SQL Server.",
+  "tasks": [
+    {
+      "type": "upgrade",
+      "id": "001-upgrade-dotnet-10",
+      "description": "Upgrade ContosoRostering to .NET 10",
+      "status": "success",
+      "reason": "The requested runtime does not support .NET Framework Web Forms or System.Web.",
+      "requirements": "Migrate the project to .NET 10 and a supported web UI and request lifecycle. Preserve the weekly roster, coverage, staff profile, shift assignment, navigation, SQL Server access, and TimeClock compliance and override behavior. Keep the existing external TimeClock API. Verify the upgraded application builds and the migrated flows work.",
+      "dependencies": [],
+      "successCriteria": {
+        "passBuild": "true",
+        "passUnitTests": "true"
+      }
+    },
+    {
+      "type": "transform",
+      "id": "002-transform-sql-configuration",
+      "description": "Externalize the SQL Server connection and support managed identity",
+      "status": "success",
+      "reason": "App Service needs runtime configuration and a passwordless option where SQL Server supports it.",
+      "requirements": "Keep SQL Server, existing stored procedures, queries, and the cross-database archive dependency. Read connection settings from runtime configuration rather than committed credentials. Support managed identity when the target SQL deployment supports Microsoft Entra authentication; document identity permissions and connectivity prerequisites. Allow protected runtime credentials when managed identity is unavailable. Verify both configured connection paths and error handling without exposing secrets.",
+      "skills": [
+        {
+          "name": "migration-managed-identity",
+          "location": "builtin"
+        }
+      ],
+      "dependencies": [
+        "001-upgrade-dotnet-10"
+      ],
+      "successCriteria": {
+        "passBuild": "true",
+        "passUnitTests": "true"
+      }
+    },
+    {
+      "type": "transform",
+      "id": "003-transform-session-state",
+      "description": "Replace in-process session state",
+      "status": "success",
+      "reason": "Instance-local state is unsuitable for App Service scale-out.",
+      "requirements": "Replace the in-process session with a scale-out-safe approach. Preserve the per-user last-visit display and 30-minute expiration without depending on affinity to an application instance. Verify first visits, subsequent visits, expiration, and requests routed across instances.",
+      "dependencies": [
+        "002-transform-sql-configuration"
+      ],
+      "successCriteria": {
+        "passBuild": "true",
+        "passUnitTests": "true"
+      }
+    },
+    {
+      "type": "transform",
+      "id": "004-transform-console-logging",
+      "description": "Replace local file logging with console logging",
+      "status": "success",
+      "reason": "App Service instances should not rely on a local log directory.",
+      "requirements": "Send application, TimeClock warning, assignment audit, and unhandled error logs to the console instead of C:\\ContosoLogs. Preserve useful severity and diagnostic context without logging credentials or unnecessary personal data. Verify logs are emitted and no local log file is required.",
+      "skills": [
+        {
+          "name": "migration-console-logging",
+          "location": "builtin"
+        }
+      ],
+      "dependencies": [
+        "003-transform-session-state"
+      ],
+      "successCriteria": {
+        "passBuild": "true",
+        "passUnitTests": "true"
+      }
+    },
+    {
+      "type": "security",
+      "id": "005-security-cve-remediation",
+      "description": "Scan project dependencies for known CVEs and remediate identified vulnerabilities",
+      "status": "success",
+      "reason": "The upgraded application must not retain vulnerable dependencies or unsafe deserialization settings.",
+      "requirements": "Scan all project dependencies for known CVEs and upgrade vulnerable dependencies to the minimum patched compatible versions. Remove unsafe TimeClock JSON deserialization settings. Document any major-version change and its breaking-change risk. Preserve SQL Server and TimeClock behavior; verify the application builds and tests pass.",
+      "dependencies": [
+        "004-transform-console-logging"
+      ],
+      "successCriteria": {
+        "passBuild": "true",
+        "passUnitTests": "true"
+      }
+    }
+  ],
+  "metadata": {
+    "planName": "rostering-appservice",
+    "projectName": "ContosoRostering",
+    "language": "dotnet",
+    "createdAt": "2026-12-02T23:41:00Z",
+    "version": "1.0"
+  }
+}

@@ -1,0 +1,38 @@
+@page
+@model ContosoRostering.Web.Pages.IndexModel
+@using System.Data
+<h1>Weekly roster</h1>
+<p class="muted">Plan the week. Keep every team covered.</p>
+<div class="stats">
+    <div><b>@Model.Stats["Staff"]</b> active staff</div>
+    <div><b>@Model.Stats["ShiftsToday"]</b> shifts today</div>
+    <div><b>@Model.Stats["LeaveRequests"]</b> leave requests</div>
+    <div><b>@string.Format("{0:N0}", Model.Stats["Archived"])</b> archived shifts</div>
+</div>
+<form method="get" class="toolbar">
+    <label for="dept">Department:</label>
+    <select name="dept" id="dept">
+        @foreach (DataRow dept in Model.Departments.Rows) {
+            <option value="@dept["Code"]" selected="@(dept["Code"].ToString() == Model.Department)">@dept["Name"]</option>
+        }
+    </select>
+    <input type="hidden" name="week" value="@Model.Week.ToString("yyyy-MM-dd")" />
+    <button type="submit">Show</button>
+    <a asp-page="/Index" asp-route-dept="@Model.Department" asp-route-week="@Model.Week.AddDays(-7).ToString("yyyy-MM-dd")">&laquo; previous week</a>
+    <b>@Model.Week.ToString("dd MMM yyyy") - @Model.Week.AddDays(6).ToString("dd MMM yyyy")</b>
+    <a asp-page="/Index" asp-route-dept="@Model.Department" asp-route-week="@Model.Week.AddDays(7).ToString("yyyy-MM-dd")">next week &raquo;</a>
+</form>
+<div class="table-scroll card" role="region" aria-label="Weekly roster" tabindex="0">
+<table class="roster">
+    <tr><th>Employee</th><th>Name</th><th>Role</th>
+        @for (int i = 0; i < 7; i++) { var day = Model.Week.AddDays(i); <th class="@(day == DateTime.Today ? "today" : "")">@day.ToString("ddd")<br />@day.ToString("dd/MM")</th> }
+        <th>Hours</th></tr>
+    @foreach (DataRow row in Model.Roster.Rows) {
+        <tr><td><a asp-page="/Staff" asp-route-emp="@row["EmployeeNo"]">@row["EmployeeNo"]</a></td><td>@row["FullName"]</td><td>@row["Role"]</td>
+        @for (int i = 1; i <= 7; i++) { var code = Convert.ToString(row["D" + i]); <td class="shift-cell"><span class="shift shift-@(string.IsNullOrEmpty(code) ? "off" : code)">@(string.IsNullOrEmpty(code) ? "·" : code)</span></td> }
+        <td class="num">@string.Format("{0:0.#}", row["WeekHours"])</td></tr>
+    }
+</table>
+</div>
+<p class="legend"><span class="shift shift-M">M</span> Morning 07-15 <span class="shift shift-E">E</span> Evening 15-23 <span class="shift shift-N">N</span> Night 23-07</p>
+<p class="muted">Database: @Convert.ToString(Model.Stats["SqlVersion"])?.Split('\n')[0]</p>
