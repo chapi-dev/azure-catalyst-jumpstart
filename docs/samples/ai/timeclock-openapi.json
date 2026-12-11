@@ -1,0 +1,53 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Contoso TimeClock (read-only)",
+    "version": "1.0",
+    "description": "Read-only operations of the modernized TimeClock API, for the staffing assistant agent (chapter 15). POST /api/clock and /api/simulate are deliberately not exposed."
+  },
+  "servers": [ { "url": "https://<timeclock-container-app-fqdn>" } ],
+  "paths": {
+    "/api/compliance": {
+      "get": {
+        "operationId": "checkCompliance",
+        "summary": "Can this employee work this shift on this date without breaking the EU working-time rules (11 h rest, 48 h week)?",
+        "parameters": [
+          { "name": "employee", "in": "query", "required": true, "schema": { "type": "string", "example": "EMP-1019" }, "description": "Employee number EMP-1001..EMP-1120" },
+          { "name": "date", "in": "query", "required": true, "schema": { "type": "string", "format": "date" } },
+          { "name": "shift", "in": "query", "required": true, "schema": { "type": "string", "enum": [ "M", "E", "N" ] }, "description": "M morning 07-15, E evening 15-23, N night 23-07" }
+        ],
+        "responses": {
+          "200": {
+            "description": "Result",
+            "content": { "application/json": { "schema": { "type": "object", "properties": {
+              "employee": { "type": "string" }, "date": { "type": "string" }, "shift": { "type": "string" },
+              "allowed": { "type": "boolean" }, "result": { "type": "string", "description": "OK or the rule that blocks the shift" } } } } }
+          }
+        }
+      }
+    },
+    "/api/attendance": {
+      "get": {
+        "operationId": "getAttendance",
+        "summary": "Hours worked by an employee this week and in the last 14 days (night and overtime minutes)",
+        "parameters": [ { "name": "employee", "in": "query", "required": true, "schema": { "type": "string" } } ],
+        "responses": { "200": { "description": "Employee, unit, contract hours, hoursThisWeek, status, last14Days[]" } }
+      }
+    },
+    "/api/alerts": {
+      "get": {
+        "operationId": "getAlerts",
+        "summary": "Working-time alerts (missing clock-out, short rest, long week) in the last N days",
+        "parameters": [ { "name": "days", "in": "query", "required": false, "schema": { "type": "integer", "default": 7, "minimum": 1, "maximum": 31 } } ],
+        "responses": { "200": { "description": "List of alerts: date, employee, name, unit, rule, detail" } }
+      }
+    },
+    "/api/units": {
+      "get": {
+        "operationId": "getUnits",
+        "summary": "Hospital organization tree (division, unit) with staff counts",
+        "responses": { "200": { "description": "List of units: code, label, level, path, staff" } }
+      }
+    }
+  }
+}

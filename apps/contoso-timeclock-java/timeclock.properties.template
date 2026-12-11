@@ -1,0 +1,5 @@
+# Rendered by the lab build into /etc/contoso/timeclock.properties on JAVA01.
+# Plaintext credentials in a hard-coded path: a legacy pattern to modernize (Key Vault / managed identity).
+db.url=jdbc:oracle:thin:@//ora01.contoso.local:1521/FREEPDB1
+db.user=timeclock
+db.password={{PASSWORD}}

@@ -1,0 +1,26 @@
+body { font-family: Tahoma, Verdana, sans-serif; font-size: 12px; margin: 0; background: #eef2f6; color: #222; }
+.header { background: #0b4f8a; color: #fff; padding: 10px 20px 0; }
+.header h1 { display: inline; font-size: 19px; margin-right: 10px; }
+.header .version { color: #bcd; }
+.nav { margin-top: 8px; }
+.nav a { display: inline-block; color: #fff; padding: 6px 12px; text-decoration: none; background: #1666a8; margin-right: 2px; }
+.nav a:hover { background: #2a7fc6; }
+.content { padding: 15px 20px; }
+.footer { color: #777; padding: 10px 20px; font-size: 11px; border-top: 1px solid #ccd; }
+.stats div { display: inline-block; background: #fff; border: 1px solid #bbc; padding: 8px 14px; margin: 0 8px 10px 0; }
+.toolbar { margin: 8px 0 12px; }
+.toolbar a { margin: 0 10px; }
+table.roster, .grid { border-collapse: collapse; background: #fff; }
+.roster th, .roster td, .grid th, .grid td { border: 1px solid #aab; padding: 3px 7px; }
+.roster th, .grid th { background: #d3dcea; }
+.roster th.today { background: #ffd966; }
+.shift { text-align: center; font-weight: bold; width: 34px; }
+.shift-M { background: #ffe08a; } .shift-E { background: #9ad0f5; } .shift-N { background: #b9a6e8; color: #fff; }
+.shift-off { color: #bbb; }
+.legend .shift { display: inline-block; padding: 2px 6px; margin: 0 4px 0 12px; }
+.num { text-align: right; }
+tr.under td { background: #ffd6d6; } tr.ok td { background: #e6f6e6; }
+.muted { color: #667; }
+.warn { color: #a00; font-weight: bold; } .ok { color: #070; font-weight: bold; }
+.cols > div { display: inline-block; vertical-align: top; margin-right: 30px; }
+.form td { padding: 4px 8px; }
