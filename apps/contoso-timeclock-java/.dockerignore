@@ -1,0 +1,27 @@
+# Version control and editor/tooling metadata
+.git
+.gitattributes
+.gitignore
+.github
+.idea
+.vscode
+*.iml
+
+# Build, report, and temporary output
+target
+**/target
+**/surefire-reports
+**/failsafe-reports
+*.log
+*.tmp
+*.swp
+
+# Local/runtime configuration and secrets
+.env
+.env.*
+*.properties
+timeclock.properties*
+
+# Only the Maven descriptor and application sources are needed by Dockerfile
+src/test
+Dockerfile.*

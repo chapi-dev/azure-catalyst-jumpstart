@@ -1,0 +1,38 @@
+{
+  "orgUnits": [
+    {"unitId": 10, "code": "GH", "name": "General Hospital", "parentId": null, "unitType": "HOSPITAL", "staff": 4},
+    {"unitId": 20, "code": "ICU", "name": "Intensive Care", "parentId": 10, "unitType": "DEPARTMENT", "staff": 2},
+    {"unitId": 30, "code": "ED", "name": "Emergency Department", "parentId": 10, "unitType": "DEPARTMENT", "staff": 1},
+    {"unitId": 40, "code": "ADM", "name": "Administration", "parentId": 10, "unitType": "DEPARTMENT", "staff": 1}
+  ],
+  "employees": [
+    {"employeeNo": "EMP-1001", "firstName": "Alice", "lastName": "Morgan", "role": "Nurse", "unitId": 20, "contractHoursWeek": 40.0},
+    {"employeeNo": "EMP-1019", "firstName": "Núria", "lastName": "García", "role": "ER Nurse & Triage", "unitId": 30, "contractHoursWeek": 37.5},
+    {"employeeNo": "EMP-2001", "firstName": "Ben", "lastName": "Stone", "role": "Coordinator", "unitId": 40, "contractHoursWeek": 40.0},
+    {"employeeNo": "EMP-2042", "firstName": "Zoë", "lastName": "O'Neil", "role": "Charge Nurse", "unitId": 20, "contractHoursWeek": 32.0}
+  ],
+  "clockEvents": [
+    {"employeeNo": "EMP-1001", "eventType": "IN", "terminal": "T-ED", "eventTime": "2026-12-02T07:58:00Z"},
+    {"employeeNo": "EMP-1019", "eventType": "OUT", "terminal": "T-ED", "eventTime": "2026-12-01T19:07:00Z"},
+    {"employeeNo": "EMP-2001", "eventType": "OUT", "terminal": "T-ADM", "eventTime": "2026-12-01T17:02:00Z"},
+    {"employeeNo": "EMP-2042", "eventType": "IN", "terminal": "T-ICU", "eventTime": "2026-12-02T06:55:00Z"}
+  ],
+  "workedDays": [
+    {"employeeNo": "EMP-1001", "workDate": "2026-12-02", "minutesWorked": 0, "nightMinutes": 0, "overtimeMinutes": 0, "incompleteFlag": "Y"},
+    {"employeeNo": "EMP-1001", "workDate": "2026-12-01", "minutesWorked": 510, "nightMinutes": 0, "overtimeMinutes": 30, "incompleteFlag": "N"},
+    {"employeeNo": "EMP-1001", "workDate": "2026-11-30", "minutesWorked": 480, "nightMinutes": 60, "overtimeMinutes": 0, "incompleteFlag": "N"},
+    {"employeeNo": "EMP-1001", "workDate": "2026-11-27", "minutesWorked": 420, "nightMinutes": 0, "overtimeMinutes": 0, "incompleteFlag": "N"}
+  ],
+  "complianceAlerts": [
+    {"alertDate": "2026-12-02", "employeeNo": "EMP-2042", "ruleCode": "MISSING_OUT", "detail": "No OUT event after 10h"},
+    {"alertDate": "2026-12-01", "employeeNo": "EMP-1001", "ruleCode": "REST_11H", "detail": "Only 10h 20m rest"},
+    {"alertDate": "2026-11-30", "employeeNo": "EMP-1019", "ruleCode": "MAX_48H", "detail": "Weekly total: 49h"},
+    {"alertDate": "2026-11-26", "employeeNo": "EMP-2001", "ruleCode": "MISSING_OUT", "detail": "Employee never clocked out"}
+  ],
+  "hoursByUnit": [
+    {"unitCode": "ICU", "weekStart": "2026-11-30", "staff": 2, "hours": 72.5, "overtimeHours": 1.5, "nightHours": 8.0},
+    {"unitCode": "ED", "weekStart": "2026-11-30", "staff": 1, "hours": 37.5, "overtimeHours": 0.0, "nightHours": 6.0},
+    {"unitCode": "ADM", "weekStart": "2026-11-30", "staff": 1, "hours": 40.0, "overtimeHours": 0.0, "nightHours": 0.0},
+    {"unitCode": "ICU", "weekStart": "2026-11-23", "staff": 2, "hours": 71.0, "overtimeHours": 0.5, "nightHours": 7.0}
+  ]
+}

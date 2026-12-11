@@ -1,0 +1,36 @@
+{
+  "normal": {
+    "description": "Return the rows and PL/SQL outputs derived from seed-data/oracle-baseline.json.",
+    "health": {"employees": 4, "clockEvents": 4, "container": "FREEPDB1"},
+    "attendanceEmployee": {"EMP-1001": {"weekMinutes": 1950, "latestEvent": "IN"}},
+    "compliance": {"EMP-1001|2026-12-03|M": "OK", "EMP-1019|2026-12-03|N": "REST_11H"},
+    "simulateTerminals": 3
+  },
+  "empty": {
+    "description": "All SELECT-backed resources return zero rows; scalar health counts are zero.",
+    "health": {"employees": 0, "clockEvents": 0, "container": "FREEPDB1"},
+    "simulateTerminals": 0
+  },
+  "specialText": {
+    "description": "Normal rows plus deterministic reserved and Unicode outputs.",
+    "health": {"employees": 4, "clockEvents": 9, "container": "FREE-PDB_1"},
+    "specialUnit": {"code": "Ω-ICU", "label": "  Unit Ω & Critical", "level": 2, "path": "/GH/Ω-ICU", "staff": 2},
+    "simulateTerminals": 5
+  },
+  "invalidClockSequence": {
+    "description": "pkg_timeclock.clock raises Oracle user error 20002 for an invalid IN/OUT sequence.",
+    "errorCode": 20002,
+    "message": "ORA-20002: invalid IN/OUT sequence"
+  },
+  "databaseUnavailable": {
+    "description": "The Oracle connection or next statement fails with a deterministic transport error.",
+    "errorCode": 12541,
+    "message": "ORA-12541: TNS:no listener"
+  },
+  "transientDaemonFailure": {
+    "description": "The first connection fails, then the next connection reaches normal mode.",
+    "errorCode": 12541,
+    "message": "ORA-12541: TNS:no listener",
+    "failuresBeforeRecovery": 1
+  }
+}

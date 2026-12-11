@@ -1,0 +1,16 @@
+# Local artifacts
+*.zip
+*.part
+target/
+bin/
+obj/
+.vs/
+.vscode/
+*.user
+*.log
+.azure/
+*.parameters.local.json
+
+# Never commit lab secrets
+*.secrets.*
+.env

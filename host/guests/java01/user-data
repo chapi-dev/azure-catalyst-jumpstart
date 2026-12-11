@@ -1,0 +1,35 @@
+#cloud-config
+# JAVA01 - Ubuntu 18.04 (EOL) + Tomcat 8 + Java 8. Rendered by Build-Lab.ps1.
+hostname: java01
+fqdn: java01.contoso.local
+manage_etc_hosts: false
+users:
+  - default
+  - name: labadmin
+    gecos: Lab Admin
+    shell: /bin/bash
+    groups: [sudo, adm]
+    sudo: "ALL=(ALL) NOPASSWD:ALL"
+    lock_passwd: false
+chpasswd:
+  expire: false
+  list: |
+    labadmin:{{PASSWORD}}
+ssh_pwauth: true
+disable_root: true
+growpart:
+  mode: auto
+  devices: ["/"]
+package_update: true
+package_upgrade: false
+packages:
+  - openjdk-8-jdk-headless
+  - tomcat8
+  - tomcat8-admin
+  - maven
+  - curl
+  - unzip
+runcmd:
+  - [bash, -c, "mkdir -p /mnt/seed && (mount -L CIDATA /mnt/seed || mount /dev/disk/by-label/cidata /mnt/seed)"]
+  - [bash, -c, "bash /mnt/seed/setup-java01.sh > /var/log/lab-java01-setup.log 2>&1"]
+final_message: "JAVA01 cloud-init finished after $UPTIME seconds"
